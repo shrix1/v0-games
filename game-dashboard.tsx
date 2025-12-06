@@ -23,6 +23,7 @@ import {
   Coins,
   Circle,
   Calculator,
+  Keyboard,
 } from "lucide-react"
 import FlappyTriangle from "./flappy-triangle"
 import DinoGame from "./dino-game"
@@ -45,6 +46,7 @@ import WhackAMoleGame from "./whack-a-mole-game"
 import SimonSaysGame from "./simon-says-game"
 import Puzzle2048Game from "./puzzle-2048-game"
 import QuickMathGame from "./quick-math-game"
+import TypingSpeedGame from "./typing-speed-game"
 
 type GameType =
   | "menu"
@@ -69,6 +71,7 @@ type GameType =
   | "minesweeper"
   | "connect-four"
   | "quick-math"
+  | "typing-speed"
 
 type Category = "All" | "Arcade" | "Puzzle" | "Strategy" | "Action"
 
@@ -77,6 +80,16 @@ export default function GameDashboard() {
   const [selectedCategory, setSelectedCategory] = useState<Category>("All")
 
   const games = [
+    {
+      id: "typing-speed" as const,
+      title: "Typing Speed",
+      description: "Test your typing speed and accuracy with timed challenges!",
+      icon: Keyboard,
+      color: "bg-teal-500",
+      themeColor: "#14b8a6",
+      category: "Action" as const,
+      isNew: true,
+    },
     {
       id: "2048" as const,
       title: "2048",
@@ -285,6 +298,8 @@ export default function GameDashboard() {
       themeColor: gameData ? gameData.themeColor : "#000000",
     }
     switch (currentGame) {
+      case "typing-speed":
+        return <TypingSpeedGame {...commonProps} />
       case "2048":
         return <Puzzle2048Game {...commonProps} />
       case "simon-says":
