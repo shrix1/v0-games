@@ -22,6 +22,7 @@ import {
   Sparkles,
   Coins,
   Circle,
+  Calculator,
 } from "lucide-react"
 import FlappyTriangle from "./flappy-triangle"
 import DinoGame from "./dino-game"
@@ -43,6 +44,7 @@ import ConnectFourGame from "./connect-four-game"
 import WhackAMoleGame from "./whack-a-mole-game"
 import SimonSaysGame from "./simon-says-game"
 import Puzzle2048Game from "./puzzle-2048-game"
+import QuickMathGame from "./quick-math-game"
 
 type GameType =
   | "menu"
@@ -66,6 +68,7 @@ type GameType =
   | "memory-match"
   | "minesweeper"
   | "connect-four"
+  | "quick-math"
 
 type Category = "All" | "Arcade" | "Puzzle" | "Strategy" | "Action"
 
@@ -259,6 +262,16 @@ export default function GameDashboard() {
       themeColor: "#10b981",
       category: "Strategy" as const,
     },
+    {
+      id: "quick-math" as const,
+      title: "Quick Math",
+      description: "Answer as many math questions as you can in 60 seconds.",
+      icon: Calculator,
+      color: "bg-sky-500",
+      themeColor: "#0ea5e9",
+      category: "Puzzle" as const,
+      isNew: true,
+    },
   ]
 
   const categories: Category[] = ["All", "Arcade", "Puzzle", "Strategy", "Action"]
@@ -312,6 +325,8 @@ export default function GameDashboard() {
         return <SpaceInvadersGame {...commonProps} />
       case "tic-tac-toe":
         return <TicTacToeGame {...commonProps} />
+      case "quick-math":
+        return <QuickMathGame {...commonProps} />
       default:
         return null
     }
