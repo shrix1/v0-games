@@ -12,6 +12,7 @@ interface TypingSpeedGameProps {
 }
 
 type Difficulty = "easy" | "medium" | "hard"
+type SubmitKey = "space" | "enter"
 
 const wordLists: Record<Difficulty, string[]> = {
   easy: [
@@ -129,6 +130,7 @@ const difficultySettings: Record<Difficulty, { time: number; label: string; desc
 export default function TypingSpeedGame({ onBack, themeColor }: TypingSpeedGameProps) {
   const [difficulty, setDifficulty] = useState<Difficulty | null>(null)
   const [gameState, setGameState] = useState<"idle" | "playing" | "finished">("idle")
+  const [submitKey, setSubmitKey] = useState<SubmitKey>("space")
   const [words, setWords] = useState<string[]>([])
   const [currentWordIndex, setCurrentWordIndex] = useState(0)
   const [typedWord, setTypedWord] = useState("")
@@ -146,6 +148,10 @@ export default function TypingSpeedGame({ onBack, themeColor }: TypingSpeedGameP
     const stored = localStorage.getItem("typing-speed-best")
     if (stored) {
       setBestWPM(JSON.parse(stored))
+    }
+    const storedKey = localStorage.getItem("typing-speed-submit-key")
+    if (storedKey) {
+      setSubmitKey(storedKey as SubmitKey)
     }
   }, [])
 
@@ -202,11 +208,18 @@ export default function TypingSpeedGame({ onBack, themeColor }: TypingSpeedGameP
     }
   }, [gameState, correctWords, difficulty, bestWPM])
 
-  const handleInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
+    setTypedWord(value)
+  }
 
-    if (value.endsWith(" ")) {
-      const typed = value.trim()
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if ((submitKey === "space" && e.key === " ") || (submitKey === "enter" && e.key === "Enter")) {
+      e.preventDefault()
+
+      const typed = typedWord.trim()
+      if (!typed) return
+
       const currentWord = words[currentWordIndex]
 
       setTotalChars((prev) => prev + typed.length)
@@ -224,8 +237,6 @@ export default function TypingSpeedGame({ onBack, themeColor }: TypingSpeedGameP
       if (currentWordIndex >= words.length - 1) {
         setWords((prev) => [...prev, ...generateWords(difficulty!)])
       }
-    } else {
-      setTypedWord(value)
     }
   }
 
@@ -255,7 +266,6 @@ export default function TypingSpeedGame({ onBack, themeColor }: TypingSpeedGameP
     setCurrentWordIndex(0)
   }
 
-  // Difficulty Selection Screen
   if (!difficulty) {
     return (
       <div
@@ -272,6 +282,40 @@ export default function TypingSpeedGame({ onBack, themeColor }: TypingSpeedGameP
             </div>
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Typing Speed</h1>
             <p className="text-gray-500">Test how fast you can type</p>
+          </div>
+
+          <div className="mb-8 p-4 bg-gray-50 rounded-2xl">
+            <label className="block text-sm font-semibold text-gray-700 mb-3">Submit Key:</label>
+            <div className="flex gap-3">
+              <button
+                onClick={() => {
+                  setSubmitKey("space")
+                  localStorage.setItem("typing-speed-submit-key", "space")
+                }}
+                className={`flex-1 py-2 px-3 rounded-lg font-medium transition-all ${
+                  submitKey === "space"
+                    ? "text-white"
+                    : "bg-white border-2 border-gray-200 text-gray-700 hover:border-gray-300"
+                }`}
+                style={submitKey === "space" ? { backgroundColor: themeColor } : {}}
+              >
+                Space Bar
+              </button>
+              <button
+                onClick={() => {
+                  setSubmitKey("enter")
+                  localStorage.setItem("typing-speed-submit-key", "enter")
+                }}
+                className={`flex-1 py-2 px-3 rounded-lg font-medium transition-all ${
+                  submitKey === "enter"
+                    ? "text-white"
+                    : "bg-white border-2 border-gray-200 text-gray-700 hover:border-gray-300"
+                }`}
+                style={submitKey === "enter" ? { backgroundColor: themeColor } : {}}
+              >
+                Enter Key
+              </button>
+            </div>
           </div>
 
           <div className="space-y-3">
@@ -312,7 +356,6 @@ export default function TypingSpeedGame({ onBack, themeColor }: TypingSpeedGameP
     )
   }
 
-  // Game Finished Screen
   if (gameState === "finished") {
     const finalWPM = Math.round((correctWords / difficultySettings[difficulty].time) * 60)
     const isNewBest = finalWPM >= bestWPM[difficulty]
@@ -371,11 +414,9 @@ export default function TypingSpeedGame({ onBack, themeColor }: TypingSpeedGameP
     )
   }
 
-  // Main Game Screen
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-4" style={{ backgroundColor: themeColor }}>
       <Card className="w-full max-w-2xl p-8 bg-white rounded-3xl shadow-2xl">
-        {/* Stats Bar */}
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
@@ -401,7 +442,6 @@ export default function TypingSpeedGame({ onBack, themeColor }: TypingSpeedGameP
           </div>
         </div>
 
-        {/* Words Display */}
         <div className="bg-gray-50 rounded-2xl p-6 mb-6 min-h-[120px]">
           <div className="flex flex-wrap gap-3 text-xl leading-relaxed">
             {words.slice(currentWordIndex, currentWordIndex + 10).map((word, idx) => (
@@ -423,13 +463,13 @@ export default function TypingSpeedGame({ onBack, themeColor }: TypingSpeedGameP
           </div>
         </div>
 
-        {/* Input Field */}
         <div className="relative">
           <input
             ref={inputRef}
             type="text"
             value={typedWord}
-            onChange={handleInput}
+            onChange={handleInputChange}
+            onKeyDown={handleKeyDown}
             className="w-full text-xl p-4 rounded-xl border-2 border-gray-200 focus:outline-none transition-colors"
             style={{ borderColor: typedWord ? themeColor : undefined }}
             placeholder="Start typing..."
@@ -440,11 +480,10 @@ export default function TypingSpeedGame({ onBack, themeColor }: TypingSpeedGameP
             spellCheck={false}
           />
           <div className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-400">
-            Press space after each word
+            Press {submitKey === "space" ? "space" : "enter"} after each word
           </div>
         </div>
 
-        {/* Progress Bar */}
         <div className="mt-6 h-2 bg-gray-100 rounded-full overflow-hidden">
           <div
             className="h-full transition-all duration-1000 rounded-full"
