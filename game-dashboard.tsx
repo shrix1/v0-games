@@ -24,6 +24,7 @@ import {
   Circle,
   Calculator,
   Keyboard,
+  Crosshair,
 } from "lucide-react"
 import FlappyTriangle from "./flappy-triangle"
 import DinoGame from "./dino-game"
@@ -47,6 +48,7 @@ import SimonSaysGame from "./simon-says-game"
 import Puzzle2048Game from "./puzzle-2048-game"
 import QuickMathGame from "./quick-math-game"
 import TypingSpeedGame from "./typing-speed-game"
+import AimTrainerGame from "./aim-trainer-game"
 
 type GameType =
   | "menu"
@@ -72,6 +74,7 @@ type GameType =
   | "connect-four"
   | "quick-math"
   | "typing-speed"
+  | "aim-trainer"
 
 type Category = "All" | "Arcade" | "Puzzle" | "Strategy" | "Action"
 
@@ -80,6 +83,16 @@ export default function GameDashboard() {
   const [selectedCategory, setSelectedCategory] = useState<Category>("All")
 
   const games = [
+    {
+      id: "aim-trainer" as const,
+      title: "Aim Trainer",
+      description: "Test your mouse accuracy and reaction time - click targets fast!",
+      icon: Crosshair,
+      color: "bg-red-500",
+      themeColor: "#ef4444",
+      category: "Action" as const,
+      isNew: true,
+    },
     {
       id: "typing-speed" as const,
       title: "Typing Speed",
@@ -300,6 +313,8 @@ export default function GameDashboard() {
     switch (currentGame) {
       case "typing-speed":
         return <TypingSpeedGame {...commonProps} />
+      case "aim-trainer":
+        return <AimTrainerGame {...commonProps} />
       case "2048":
         return <Puzzle2048Game {...commonProps} />
       case "simon-says":
