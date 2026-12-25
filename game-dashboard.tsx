@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardTitle } from "@/components/ui/card"
 import {
@@ -78,7 +78,7 @@ type GameType =
 
 type Category = "All" | "Arcade" | "Puzzle" | "Strategy" | "Action"
 
-export default function GameDashboard() {
+export default function GameDashboard({ featured }: { featured: ReactNode }) {
   const [currentGame, setCurrentGame] = useState<GameType>("menu")
   const [selectedCategory, setSelectedCategory] = useState<Category>("All")
 
@@ -398,6 +398,8 @@ export default function GameDashboard() {
           <h1 className="text-4xl sm:text-5xl font-bold text-black mb-4">v0 Mini Game Arcade</h1>
           <p className="text-gray-600 text-lg">A collection of simple games build with v0.dev</p>
         </div>
+
+        {featured}
 
         {/* Category Filter */}
         <div className="flex flex-wrap justify-center gap-2 mb-12">
