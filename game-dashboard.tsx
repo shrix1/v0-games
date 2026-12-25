@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type ReactNode } from "react"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardTitle } from "@/components/ui/card"
 import {
@@ -26,6 +26,7 @@ import {
   Keyboard,
   Crosshair,
 } from "lucide-react"
+import FeaturedGames from "./featured-games"
 import FlappyTriangle from "./flappy-triangle"
 import DinoGame from "./dino-game"
 import SnakeGame from "./snake-game"
@@ -78,7 +79,7 @@ type GameType =
 
 type Category = "All" | "Arcade" | "Puzzle" | "Strategy" | "Action"
 
-export default function GameDashboard({ featured }: { featured: ReactNode }) {
+export default function GameDashboard() {
   const [currentGame, setCurrentGame] = useState<GameType>("menu")
   const [selectedCategory, setSelectedCategory] = useState<Category>("All")
 
@@ -399,7 +400,7 @@ export default function GameDashboard({ featured }: { featured: ReactNode }) {
           <p className="text-gray-600 text-lg">A collection of simple games build with v0.dev</p>
         </div>
 
-        {featured}
+        <FeaturedGames />
 
         {/* Category Filter */}
         <div className="flex flex-wrap justify-center gap-2 mb-12">
